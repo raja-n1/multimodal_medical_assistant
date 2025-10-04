@@ -36,4 +36,21 @@ def record_audio(file_path, timeout=20, phrase_time_limit=None):
     except Exception as e:
         logging.error(f"An error occurred: {e}")
 
-record_audio(file_path="patient_voice_test_for_patient.mp3")
+audio_filepath = "patient_voice_test_for_patient.mp3"
+record_audio(file_path=audio_filepath)
+
+#Step2: Setup Speech to text–STT–model for transcription
+import os
+from groq import Groq
+
+GROQ_API_KEY=os.environ.get("GROQ_API_KEY")  
+client=Groq(api_key=GROQ_API_KEY)
+stt_model = "whisper-large-v3"
+audio_file = open(audio_filepath, "rb")
+transcription=client.audio.transcriptions.create(
+        model=stt_model,
+        file=audio_file,
+        language="en"
+    )
+
+print(transcription.text)
